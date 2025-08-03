@@ -1,0 +1,75 @@
+-----Para DHCP------
+Router R4:
+ip dhcp pool VLAN1
+ network 192.168.1.0 255.255.255.0
+ default-router 192.168.1.1
+ dns-server 8.8.8.8
+
+ip dhcp pool VLAN2
+ network 192.168.2.0 255.255.255.0
+ default-router 192.168.2.1
+ dns-server 8.8.8.8
+
+
+-----Para NAT------
+Router R1:
+interface FastEthernet1/0
+ ip nat inside
+interface FastEthernet0/0
+ ip nat outside
+
+ip nat inside source list 1 interface FastEthernet0/0 overload
+
+access-list 1 permit 192.168.1.0 0.0.0.255
+access-list 1 permit 192.168.2.0 0.0.0.255
+
+-----Para ACL------
+Router R1:
+access-list 100 permit ip 192.168.1.0 0.0.0.255 any
+access-list 100 permit ip 192.168.2.0 0.0.0.255 any
+
+interface FastEthernet1/0
+ ip access-group 100 in
+
+
+-----Para SNMP------
+En todos los routers
+snmp-server community public RO
+snmp-server location Oficina
+
+-----Para QoS-------
+Router R4:
+class-map match-any critical_traffic
+ match ip dscp af41
+
+policy-map QoS_POLICY
+ class critical_traffic
+  priority percent 30
+
+interface FastEthernet1/1
+ service-policy output QoS_POLICY
+interface FastEthernet2/0
+ service-policy output QoS_POLICY
+interface FastEthernet0/0
+ service-policy output QoS_POLICY
+interface FastEthernet1/0
+ service-policy output QoS_POLICY
+
+
+Configuración específica en cada dispositivo:
+Router R4:
+-DHCP.
+-QoS.
+-OSPF.
+-SNMP.
+Router R1:
+-NAT.
+-ACL.
+-OSPF.
+-SNMP.
+Router R2:
+-OSPF.
+-SNMP.
+Router R3:
+-OSPF.
+-SNMP.
